@@ -32,3 +32,5 @@ export function useInventario() {
 
   return { items, agregar, cambiar, vaciar, total }
 }
+
+const API = import.meta.env.VITE_API_URL
