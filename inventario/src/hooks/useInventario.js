@@ -79,10 +79,22 @@ export function useInventario() {
     }
   }
 
+  // R6: eliminar
+  async function eliminar(id) {
+    setErrorAccion(null)
+    try {
+      const res = await fetch(`${API}/api/productos/${id}/`, { method: 'DELETE' })
+      if (res.status !== 204) {
+        setErrorAccion(`No se pudo eliminar el producto (error ${res.status}).`)
+        return
+      }
+      setItems((prev) => prev.filter((i) => i.id !== id))
+    } catch {
+      setErrorAccion('No se pudo conectar con el servidor.')
+    }
+  }
+
   const total = items.reduce((suma, i) => suma + i.cantidad, 0)
 
-  // Temporal: se reemplaza en R6
-  const vaciar = () => {}
-
-  return { items, cargando, error, errorAccion, agregar, cambiar, vaciar, total }
+  return { items, cargando, error, errorAccion, agregar, cambiar, eliminar, total }
 }
