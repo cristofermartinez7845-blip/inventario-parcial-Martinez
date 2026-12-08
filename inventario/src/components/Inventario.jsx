@@ -6,18 +6,20 @@ import { truncarTexto, formatearUnidades } from '../utils/formato'
 import { fechaLarga, haceCuanto} from '../utils/fechas'
 
 function Inventario() {
-  const { items, cargando, error, agregar, cambiar, vaciar, total } = useInventario()
+  const { items, cargando, error, errorAccion, agregar, cambiar, vaciar, total } = useInventario()
   const [nombre, setNombre] = useState('')
   const cantidad = useCounter(1)
   const [busqueda, setBusqueda] = useState('')
   const [verResumen, alternarResumen] = useToggle(true)
   const [compacta, alternarCompacta] = useToggle(false)
 
-  function enviar() {
+  async function enviar() {
     if (nombre.trim() === '') return
-    agregar(nombre, cantidad.valor)
-    setNombre('')
-    cantidad.resetear()
+    const creado = await agregar(nombre, cantidad.valor)
+    if (creado) {
+      setNombre('')
+      cantidad.resetear()
+    }
   }
 
   const visibles = items.filter((i) => i.nombre.includes(busqueda))
@@ -73,6 +75,8 @@ function Inventario() {
         </button>
       </div>
 
+      {errorAccion && <div className="alert alert-danger">{errorAccion}</div>}
+
       {cargando && <p className="text-secondary">Cargando...</p>}
       {error && <div className="alert alert-danger">{error}</div>}
 
@@ -92,8 +96,6 @@ function Inventario() {
                 )
               }
 
-
-            
             <span className="badge bg-secondary rounded-pill me-3">{i.cantidad}</span>
             <div className="btn-group btn-group-sm">
               <button
